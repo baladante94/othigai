@@ -80,3 +80,7 @@ Needs the Xcode command line tools.
 ```
 
 The DMG is written to `~/Desktop/Othigai.dmg`.
+
+## License
+
+[MIT](LICENSE)
