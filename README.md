@@ -26,6 +26,10 @@ Screen-share hiding is not guaranteed. Some capture tools can still see the wind
 2. Open it and drag Othigai into Applications.
 3. The app is not notarized. If macOS blocks the first launch, go to System Settings, Privacy & Security and choose **Open Anyway**.
 
+## Updates
+
+From 1.7, Othigai checks for a new version once a day and offers to install it. Use **Check for Updates…** in the menu bar menu any time, or turn on **Install Updates Automatically**. Updates are signed, and nothing installs without your choice unless you turn that on. Anyone on 1.6 or older needs to download 1.7 once by hand.
+
 ## Shortcuts
 
 They work while Zoom, Meet or Teams is in front.
@@ -79,7 +83,7 @@ Needs the Xcode command line tools.
 ./build.sh
 ```
 
-The DMG is written to `~/Desktop/Othigai.dmg`.
+The DMG is written to `dist/Othigai.dmg`. `./release.sh` also writes the signed `dist/appcast.xml`; attach both to the GitHub release.
 
 ## License
 

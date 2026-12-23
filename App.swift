@@ -6,6 +6,7 @@ final class PrompterPanel: NSPanel {
     override var canBecomeKey: Bool { true }
 }
 
+@MainActor
 final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMenuDelegate {
     private let store = Store.shared
     private var panel: PrompterPanel!
@@ -22,6 +23,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         buildEditor()
         buildStatusItem()
         registerHotKeys()
+        _ = Updater.shared
 
         store.$hideFromCapture.sink { [weak self] hide in
             [self?.panel, self?.editor].forEach { $0?.sharingType = hide ? .none : .readOnly }
@@ -101,9 +103,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         panel.ignoresMouseEvents = on
         guard on else { return }
         let timer = Timer(timeInterval: 0.05, repeats: true) { [weak self] _ in
-            guard let self else { return }
-            let overToggle = ClickThroughHotspot.screenFrame?.contains(self.pointer()) ?? false
-            if self.panel.ignoresMouseEvents == overToggle { self.panel.ignoresMouseEvents = !overToggle }
+            MainActor.assumeIsolated {
+                guard let self else { return }
+                let overToggle = ClickThroughHotspot.screenFrame?.contains(self.pointer()) ?? false
+                if self.panel.ignoresMouseEvents == overToggle { self.panel.ignoresMouseEvents = !overToggle }
+            }
         }
         RunLoop.main.add(timer, forMode: .common)
         hotspotTimer = timer
@@ -192,6 +196,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
         menu.addItem(.separator())
         add("Add Clipboard to Script  ⌃⌥V", #selector(menuPaste))
         add("Open Othigai…", #selector(menuEdit))
+        menu.addItem(.separator())
+        add("Check for Updates…  (v\(Updater.shared.version))", #selector(menuCheckUpdates))
+        add("Install Updates Automatically", #selector(menuAutoUpdate), on: Updater.shared.installsAutomatically)
         add("Quit Othigai", #selector(menuQuit))
     }
 
@@ -210,6 +217,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
     @objc private func menuVoice() { store.voiceActivated.toggle() }
     @objc private func menuPaste() { showPrompter(); if !store.appendClipboard() { NSSound.beep() } }
     @objc private func menuEdit() { showEditor() }
+    @objc private func menuCheckUpdates() { Updater.shared.check() }
+    @objc private func menuAutoUpdate() { Updater.shared.installsAutomatically.toggle() }
     @objc private func menuQuit() { NSApp.terminate(nil) }
 
     private func buildMainMenu() {
@@ -220,7 +229,11 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate, NSMe
             item.submenu = menu
             return menu
         }
-        submenu("Othigai").addItem(withTitle: "Quit Othigai", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
+        let appMenu = submenu("Othigai")
+        let updates = appMenu.addItem(withTitle: "Check for Updates…", action: #selector(menuCheckUpdates), keyEquivalent: "")
+        updates.target = self
+        appMenu.addItem(.separator())
+        appMenu.addItem(withTitle: "Quit Othigai", action: #selector(NSApplication.terminate(_:)), keyEquivalent: "q")
         let edit = submenu("Edit")
         edit.addItem(withTitle: "Undo", action: Selector(("undo:")), keyEquivalent: "z")
         edit.addItem(withTitle: "Redo", action: Selector(("redo:")), keyEquivalent: "Z")
