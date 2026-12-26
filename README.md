@@ -2,6 +2,12 @@
 
 A teleprompter for macOS that sits just under your camera, so you look at people while you read. "Othigai" (ஒத்திகை) is Tamil for rehearsal.
 
+![The Othigai prompter with a sample script](docs/screenshots/prompter.png)
+
+![The script editor](docs/screenshots/editor.png)
+
+"Hide from screen sharing" is on by default. It is off here only to take the picture.
+
 ## Features
 
 - **Floating prompter:** see-through, resizable, stays on top of every Space and full-screen app
